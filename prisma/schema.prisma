@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  passwordHash     String
+  name             String
+  businessName     String            @default("")
+  businessType     String            @default("")
+  industry         String            @default("")
+  teamSize         String            @default("")
+  source           String            @default("")
+  role             Role              @default(USER)
+  createdAt        DateTime          @default(now())
+  lastActiveAt     DateTime          @default(now())
+  subscription     Subscription?
+  documentRequests DocumentRequest[]
+  networkRequests  NetworkRequest[]
+  auditLogs        AuditLog[]
+  notifications    Notification[]
+  paymentRequests  PaymentRequest[]
+}
+
+model Subscription {
+  id               String    @id @default(cuid())
+  userId           String    @unique
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tier             Tier      @default(FREE)
+  expiresAt        DateTime?
+  paymentProofUrl  String?
+  expiryNotifiedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model Operator {
+  id              String           @id @default(cuid())
+  service         ServiceType
+  businessName    String
+  contactNumber   String
+  pointOfContact  String
+  latitude        Float
+  longitude       Float
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  networkRequests NetworkRequest[]
+}
+
+model DocumentRequest {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agency      String
+  requestType String
+  status      DocStatus @default(PENDING)
+  fileUrl     String?
+  fileName    String?
+  providedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model NetworkRequest {
+  id                 String        @id @default(cuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  operatorId         String?
+  operator           Operator?     @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+  service            ServiceType
+  serviceType        String
+  serviceDate        String
+  address            String
+  operators          String[]
+  status             NetworkStatus @default(PENDING)
+  operatorResponseAt DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}
+
+model AuditLog {
+  id        String        @id @default(cuid())
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName  String
+  action    String
+  category  AuditCategory
+  detail    String
+  ip        String
+  createdAt DateTime      @default(now())
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+}
+
+model PaymentRequest {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tier          Tier
+  paymentMethod String        @default("GCash")
+  fileName      String?
+  fileData      String?
+  status        PaymentStatus @default(PENDING)
+  reviewNote    String?
+  createdAt     DateTime      @default(now())
+  reviewedAt    DateTime?
+}
+
+model QrCode {
+  id        String   @id @default(cuid())
+  tier      Tier
+  label     String
+  imageData String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Tier {
+  FREE
+  STARTER
+  GROWTH
+}
+
+enum DocStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+}
+
+enum NetworkStatus {
+  PENDING
+  OPERATOR_ASSIGNED
+  CONFIRMED
+  CANCELLED
+}
+
+enum ServiceType {
+  ACT_AIRCON
+  GODRIVE
+}
+
+enum AuditCategory {
+  AUTH
+  SUBSCRIPTION
+  DOCUMENT
+  NETWORK
+  ADMIN
+}
+
+enum NotificationType {
+  UPGRADE
+  DOCUMENT
+  NETWORK
+  INFO
+  EXPIRY
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  NOT_RECEIVED
+}
