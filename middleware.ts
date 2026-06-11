@@ -8,8 +8,8 @@ export default auth((req: NextAuthRequest) => {
   const isLoggedIn = !!session;
   const isAdmin = (session?.user as any)?.role === 'ADMIN';
 
-  // Protect user dashboard
-  if (pathname.startsWith('/dashboard') && !isLoggedIn) {
+  // Protect user dashboard and Pipeline Hub
+  if ((pathname.startsWith('/dashboard') || pathname.startsWith('/hub')) && !isLoggedIn) {
     return NextResponse.redirect(new URL('/login', req.url));
   }
 

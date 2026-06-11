@@ -8,6 +8,7 @@ import { ProfileProvider, useProfile } from '@/context/ProfileContext';
 const NAV_ITEMS = [
   { href: '/dashboard', icon: '⬛', label: 'Overview', exact: true },
   { href: '/dashboard/ai-agency', icon: '🤖', label: 'AI Agency' },
+  { href: '/hub', icon: '✦', label: 'Pipeline Hub' },
   { href: '/dashboard/networks', icon: '🔗', label: 'Services Networks' },
   { href: '/dashboard/notifications', icon: '🔔', label: 'Notifications' },
   { href: '/dashboard/upgrade', icon: '⬆️', label: 'Upgrade Plan' },
